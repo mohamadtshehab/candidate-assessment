@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product view exercise | Facilitator guide</title>
+  <link rel="stylesheet" href="/store.css">
+  <link rel="stylesheet" href="/facilitator.css">
+  <script defer src="/facilitator.js"></script>
+</head>
+<body class="guide">
+  <header class="guide-header">
+    <div class="container">
+      <p class="guide-kicker">Facilitator guide</p>
+      <a href="/products/waxed-canvas-tote" target="_blank" rel="noopener">Open candidate page ↗</a>
+    </div>
+  </header>
+  <main class="container guide-main">
+    <h1>Find the event, find the gap, write the selector</h1>
+    <p class="guide-intro">A 20-minute screen-share exercise for troubleshooting a product view.</p>
+
+    <section class="prompt" aria-labelledby="prompt-title">
+      <div>
+        <h2 id="prompt-title">Candidate prompt</h2>
+        <blockquote>“The client says product views are missing images and prices. Find out what's missing, where the page has it, and how we'd read it.”</blockquote>
+      </div>
+      <div class="prompt-links">
+        <a href="/products/waxed-canvas-tote" target="_blank" rel="noopener">Waxed Canvas Tote ↗</a>
+        <a href="/products/waxed-canvas-daypack" target="_blank" rel="noopener">Waxed Canvas Daypack ↗</a>
+      </div>
+    </section>
+
+    <section class="guide-section" aria-labelledby="example-title">
+      <h2 id="example-title">Worked example</h2>
+      <div class="example">
+        <article>
+          <h3>1. Find the event</h3>
+          <p>In DevTools, open Network, filter for <code>collect</code>, and reload if needed. Open the <code>POST /collect</code> request and read its payload.</p>
+          <pre><code>{
+  "event": "ProductView",
+  "product_id": "FW-1002",
+  "name": "Waxed Canvas Tote",
+  "price": null,
+  "image": null
+}</code></pre>
+        </article>
+        <article>
+          <h3>2. Find the sources</h3>
+          <p>The <code>view_item</code> entry in <code>window.dataLayer</code> gives the current price as a number. The page displays both the sale price and the original price.</p>
+          <pre><code>dataLayer.find(entry =&gt; entry.event === "view_item")
+  .ecommerce.items[0].price
+// 64</code></pre>
+          <p>The image comes from the main product photo. The same test attribute is present on both products.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="guide-section" aria-labelledby="tester-title">
+      <h2 id="tester-title">3. Write and test the selector</h2>
+      <p class="section-intro">The tester runs <code>querySelectorAll()</code> and <code>querySelector()</code> against the product page shown below.</p>
+      <div class="tester">
+        <form class="selector-form">
+          <div class="selector-field">
+            <label for="selector">CSS selector</label>
+            <input id="selector" type="text" value='[data-testid="pdp-main-image"]' spellcheck="false" autocomplete="off" autocapitalize="off">
+          </div>
+          <div class="target-field">
+            <label for="target">Product page</label>
+            <select id="target">
+              <option value="/products/waxed-canvas-tote">Tote</option>
+              <option value="/products/waxed-canvas-daypack">Daypack</option>
+            </select>
+          </div>
+          <button type="submit" class="primary-button">Test selector</button>
+        </form>
+        <div class="preset-list" aria-label="Example selectors">
+          <button type="button" data-selector='[data-testid="pdp-main-image"]'>[data-testid="pdp-main-image"]</button>
+          <button type="button" data-selector='meta[property="og:image"]'>meta[property="og:image"]</button>
+          <button type="button" data-selector="img">img</button>
+          <button type="button" data-selector=".gallery &gt; img:nth-child(2)">.gallery &gt; img:nth-child(2)</button>
+          <button type="button" data-selector=".price">.price</button>
+          <button type="button" data-selector=".price .now">.price .now</button>
+        </div>
+        <output class="selector-result" for="selector target" aria-live="polite">Loading product page…</output>
+        <iframe class="product-preview" title="Product page used by the selector tester"></iframe>
+      </div>
+    </section>
+
+    <section class="guide-section" aria-labelledby="schedule-title">
+      <h2 id="schedule-title">Run the session</h2>
+      <ol class="schedule">
+        <li><strong>0–2 min</strong><span>Share the candidate page and read the prompt.</span></li>
+        <li><strong>2–8 min</strong><span>Find the product view and identify the missing fields.</span></li>
+        <li><strong>8–15 min</strong><span>Find the sources and test a selector on both products.</span></li>
+        <li><strong>15–20 min</strong><span>Explain which source to use for each field and why.</span></li>
+      </ol>
+    </section>
+
+    <section class="guide-section" aria-labelledby="rubric-title">
+      <h2 id="rubric-title">Scoring rubric</h2>
+      <p class="section-intro">Score each area from 1 to 3, for a total of 15 points.</p>
+      <div class="rubric-scroll" tabindex="0" role="region" aria-label="Scoring rubric table">
+        <table class="rubric">
+          <thead><tr><th scope="col">Area</th><th scope="col">1 point</th><th scope="col">2 points</th><th scope="col">3 points</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Finding the event</th><td>Can't find the request.</td><td>Finds it with a hint.</td><td>Filters the Network tab and reads the payload.</td></tr>
+            <tr><th scope="row">Spotting the gaps</th><td>Misses a field.</td><td>Finds both fields with some effort.</td><td>Finds both fields and checks a second product.</td></tr>
+            <tr><th scope="row">Choosing the source</th><td>Uses page text for both fields.</td><td>Finds the dataLayer when prompted.</td><td>Uses the dataLayer for price and the page for image, and explains why.</td></tr>
+            <tr><th scope="row">Selector quality</th><td>Selector fails or matches the wrong element.</td><td>Selector works but depends on position or a long chain.</td><td>Uses a stable attribute, confirms one match, and reads the image URL in the console.</td></tr>
+            <tr><th scope="row">Communication</th><td>Unclear.</td><td>Mostly clear.</td><td>Names each field, its source, how to read it, and why.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
